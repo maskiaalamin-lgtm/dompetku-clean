@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DompetKu — Pencatatan Keuangan Pribadi</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">DK</span>
+        <div>
+          <h1>DOMPETKU*__*</h1>
+          <p class="subtitle">Keuangan pribadi  &amp; dompetku harus kenyang</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="storageBadge" class="badge">Mode: Browser Lokal</span>
+        <span id="userChip" class="user-chip hidden">Akun: Pengguna</span>
+        <button type="button" id="printPdfBtn" class="btn btn-secondary">Cetak / PDF</button>
+        <button type="button" id="exportCsvBtn" class="btn btn-accent">Export CSV</button>
+        <button type="button" id="logoutBtn" class="btn btn-danger-outline hidden">Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section id="authSection" class="auth-wrapper">
+      <div class="card auth-card">
+        <div class="auth-header">
+          <span class="pill income">Akun Pengguna</span>
+          <h2>Masuk atau Buat Akun DompetKu</h2>
+          <p class="auth-desc">Setiap akun memiliki data saldo dan transaksi yang terpisah.</p>
+        </div>
+
+        <div class="auth-tabs">
+          <button type="button" id="tabLogin" class="tab-btn active">Masuk</button>
+          <button type="button" id="tabRegister" class="tab-btn">Daftar Akun</button>
+        </div>
+
+        <form id="authForm" class="form-stack">
+          <div id="nameFieldGroup" class="form-group hidden">
+            <label for="authName">Nama Lengkap</label>
+            <input type="text" id="authName" placeholder="Contoh: Budi Santoso" />
+          </div>
+
+          <div class="form-group">
+            <label for="authEmail">Email</label>
+            <input type="email" id="authEmail" placeholder="nama@email.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="authPassword">Password</label>
+            <input type="password" id="authPassword" placeholder="Minimal 6 karakter" required />
+          </div>
+
+          <p id="authError" class="auth-error hidden"></p>
+          <button type="submit" id="authSubmitBtn" class="btn btn-primary full-width">Masuk ke Akun</button>
+        </form>
+      </div>
+    </section>
+
+    <div id="appWorkspace" class="hidden">
+      <section class="card period-bar">
+        <div class="period-tabs" role="tablist" aria-label="Pilihan periode waktu">
+          <button type="button" class="period-tab active" data-period="day">Per Hari</button>
+          <button type="button" class="period-tab" data-period="week">Per Minggu</button>
+          <button type="button" class="period-tab" data-period="month">Per Bulan</button>
+          <button type="button" class="period-tab" data-period="year">Per Tahun</button>
+        </div>
+
+        <div class="period-controls">
+          <button type="button" id="prevPeriodBtn" class="btn btn-secondary" title="Periode sebelumnya">&lt;</button>
+          <input type="date" id="anchorDateInput" aria-label="Tanggal acuan periode" />
+          <button type="button" id="nextPeriodBtn" class="btn btn-secondary" title="Periode berikutnya">&gt;</button>
+          <button type="button" id="todayPeriodBtn" class="btn btn-secondary">Hari Ini</button>
+        </div>
+      </section>
+
+      <div id="periodLabelBanner" class="period-banner">Menampilkan data: Hari Ini</div>
+
+      <section class="summary-grid" aria-label="Ringkasan Keuangan Periode">
+        <article class="card summary-card card-balance">
+          <span class="label">Saldo Periode</span>
+          <strong id="balanceValue" class="value">Rp 0</strong>
+        </article>
+        <article class="card summary-card card-income">
+          <span class="label">Pemasukan Periode</span>
+          <strong id="incomeValue" class="value income">Rp 0</strong>
+        </article>
+        <article class="card summary-card card-expense">
+          <span class="label">Pengeluaran Periode</span>
+          <strong id="expenseValue" class="value expense">Rp 0</strong>
+        </article>
+      </section>
+
+      <section class="workspace-grid">
+        <div class="card form-card">
+          <h2>Tambah Transaksi</h2>
+          <form id="transactionForm" class="form-stack">
+            <div class="form-group">
+              <label for="titleInput">Judul Transaksi</label>
+              <input type="text" id="titleInput" placeholder="Contoh: Gaji bulanan / Makan siang" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="amountInput">Nominal (Rp)</label>
+                <input type="number" id="amountInput" min="1" step="any" placeholder="50000" required />
+              </div>
+              <div class="form-group">
+                <label for="typeInput">Jenis</label>
+                
+                <select id="typeInput">
+                  <option value="expense">Pengeluaran</option>
+                  <option value="income">Pemasukan</option>
+                </select>
+
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="categoryInput">Kategori</label>
+                <input type="text" id="categoryInput" list="categoryList" placeholder="Pilih atau ketik kategori" required />
+                <datalist id="categoryList">
+                  <option value="Makan & Minum"></option>
+                  <option value="Transportasi"></option>
+                  <option value="Kebutuhan Harian"></option>
+                  <option value="Hiburan"></option>
+                  <option value="Gaji"></option>
+                  <option value="Bonus / Freelance"></option>
+                </datalist>
+              </div>
+              <div class="form-group">
+                <label for="dateInput">Tanggal</label>
+                <input type="date" id="dateInput" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="noteInput">Catatan (Opsional)</label>
+              <input type="text" id="noteInput" placeholder="Keterangan tambahan..." />
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width">Simpan Transaksi</button>
+          </form>
+        </div>
+
+        <div class="card chart-card">
+          <h2>Perbandingan Periode Aktif</h2>
+          <div class="chart-wrapper">
+            <canvas id="financeChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <section id="recapSection" class="card table-card hidden">
+        <div class="section-head">
+          <h2 id="recapTitle">Rekap Total Periode</h2>
+          <button type="button" id="resetBucketFilterBtn" class="btn btn-secondary hidden">Tampilkan Semua Grup</button>
+        </div>
+        <div class="table-responsive recap-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Periode</th>
+                <th class="text-center">Jumlah</th>
+                <th class="text-right">Pemasukan</th>
+                <th class="text-right">Pengeluaran</th>
+                <th class="text-right">Selisih</th>
+              </tr>
+            </thead>
+            <tbody id="recapTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card table-card">
+        <div class="section-head">
+          <h2 id="detailTableTitle">Detail Transaksi</h2>
+          <div class="filter-group">
+            <select id="filterType" aria-label="Filter jenis transaksi">
+              <option value="all">Semua Jenis</option>
+              <option value="income">Pemasukan</option>
+              <option value="expense">Pengeluaran</option>
+            </select>
+            <button type="button" id="scrollTopTableBtn" class="btn btn-secondary">Ke Atas</button>
+            <button type="button" id="clearAllBtn" class="btn btn-danger-outline">Hapus Semua</button>
+          </div>
+        </div>
+
+        <div class="table-responsive detail-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Judul</th>
+                <th>Kategori</th>
+                <th>Jenis</th>
+                <th class="text-right">Nominal</th>
+                <th class="text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="transactionTableBody">
+              <tr>
+                <td colspan="6" class="empty-state">Belum ada transaksi tercatat.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>

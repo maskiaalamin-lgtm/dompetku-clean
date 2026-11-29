@@ -1,0 +1,14 @@
+﻿# Lingkungan & kredensial lokal
+.env
+*.env
+backend/.env
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# File sistem & editor
+.DS_Store
+Thumbs.db
+.vscode/

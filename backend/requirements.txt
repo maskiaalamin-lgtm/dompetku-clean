@@ -2,3 +2,11 @@ fastapi==0.115.0
 uvicorn==0.30.6
 mysql-connector-python==9.0.0
 python-dotenv==1.0.1
+
+fastapi
+uvicorn[standard]
+mysql-connector-python
+python-dotenv
+pydantic
+PyJWT
+bcrypt

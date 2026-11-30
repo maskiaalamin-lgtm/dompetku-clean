@@ -4,10 +4,10 @@ const STORAGE_KEYS = {
   LOCAL_TX_PREFIX: "dompetku_user_tx_",
 };
 
-const DEFAULT_API_URL =
+const API_BASE_URL =
   window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
     ? "http://127.0.0.1:8000"
-    : "";
+    : "https://NAMA-BACKEND-ANDA.onrender.com";
 
 const state = {
   transactions: [],

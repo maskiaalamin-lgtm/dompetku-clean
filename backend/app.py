@@ -47,16 +47,25 @@ class TransactionCreate(BaseModel):
     transaction_date: str = Field(..., min_length=8, max_length=20)
     note: Optional[str] = Field(default="", max_length=255)
 
-
 def get_db_connection():
     try:
-        return mysql.connector.connect(
+        use_ssl = os.getenv("DB_SSL", "false").strip().lower() in ("1", "true", "yes", "required")
+        ssl_ca = os.getenv("DB_SSL_CA", "").strip()
+
+        connect_kwargs = dict(
             host=os.getenv("DB_HOST", "localhost"),
             port=int(os.getenv("DB_PORT", "3306")),
             user=os.getenv("DB_USER", "root"),
             password=os.getenv("DB_PASSWORD", ""),
             database=os.getenv("DB_NAME", "dompetku_user_db"),
         )
+
+        if use_ssl:
+            connect_kwargs["ssl_disabled"] = False
+            if ssl_ca:
+                connect_kwargs["ssl_ca"] = ssl_ca
+
+        return mysql.connector.connect(**connect_kwargs)
     except mysql.connector.Error as err:
         raise HTTPException(status_code=500, detail=f"Koneksi database gagal: {err}")
 
